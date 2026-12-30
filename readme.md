@@ -1,5 +1,5 @@
-# wiredep
-> Wire dependencies to your source code.
+# wiredep [![npm](https://badge.fury.io/js/wiredep.svg)](http://badge.fury.io/js/wiredep) [![Build Status](https://travis-ci.org/taptapship/wiredep.svg?branch=master)](https://travis-ci.org/taptapship/wiredep)
+> Wire [Bower](http://bower.io) dependencies to your source code.
 
 ## Getting Started
 Install the module with [npm](https://npmjs.org):
@@ -8,7 +8,7 @@ Install the module with [npm](https://npmjs.org):
 $ npm install --save wiredep
 ```
 
-Install your [Bower](http://bower.io) dependencies (if you haven't already):
+Install your dependencies (if you haven't already):
 
 ```bash
 $ bower install --save jquery
@@ -120,40 +120,13 @@ require('wiredep')();
 
 
 ## Command Line
-Install wiredep globally to wire up Bower packages from the terminal.
+** wiredep-cli has been split into its own module. In a future release it will not be included in this package anymore **
+
+Install [wiredep-cli](https://github.com/taptapship/wiredep-cli) to use the CLI.
 
 ```sh
-$ npm install -g wiredep
-$ wiredep
-Wire Bower dependencies to your source code.
-
-Usage: $ wiredep [options]
-
-Options:
-  -h, --help          # Print usage information
-  -v, --version       # Print the version
-  -b, --bowerJson     # Path to `bower.json`
-  -d, --directory     # Your Bower directory
-  -e, --exclude       # A path to be excluded
-  -i, --ignorePath    # A path to be ignored
-  -s, --src           # Path to your source file
-  --dependencies      # Include Bower `dependencies`
-  --devDependencies   # Include Bower `devDependencies`
-  --includeSelf       # Include top-level bower.json `main` files
-  --verbose           # Print the results of `wiredep`
+$ npm install -g wiredep-cli
 ```
-
-### Bower Hooks
-You may also take advantage of Bower >=1.3.1's [hooks](https://github.com/bower/bower/blob/master/HOOKS.md), with a `.bowerrc` such as:
-
-```json
-{
-  "scripts": {
-    "postinstall": "wiredep -s path/to/src.html"
-  }
-}
-```
-
 
 ## Configuration
 
@@ -190,7 +163,7 @@ require('wiredep')({
 
   onError: function(err) {
     // If not overridden, an error will throw.
-    
+
     // err = Error object.
     // err.code can be:
     //   - "PKG_NOT_INSTALLED" (a Bower package was not found)
@@ -319,7 +292,7 @@ require('wiredep')({
 ## Bower Overrides
 To override a property, or lack of, in one of your dependency's `bower.json` file, you may specify an `overrides` object in your own `bower.json`.
 
-As an example, this is what your `bower.json` may look like if you wanted to override `package-without-main`'s `main` file:
+As an example, this is what your `bower.json` may look like if you wanted to override `package-without-main`'s `main` file (the path is relative to your dependency's folder):
 
 ```js
 {
@@ -335,6 +308,21 @@ As an example, this is what your `bower.json` may look like if you wanted to ove
 }
 ```
 
+If the project has multiple files, such as a javascript and a css file, `main` can be an array, as such:
+
+```js
+{
+  ...
+  "dependencies": {
+    "package-without-main": "1.0.0"
+  },
+  "overrides": {
+    "package-without-main": {
+      "main": ["dist/package-without-main.css", "dist/package-without-main.js"]
+    }
+  }
+}
+```
 
 ## Contributing
 In lieu of a formal styleguide, take care to maintain the existing coding style. Add unit tests for any new or changed functionality. Lint and test your code using `npm test`.

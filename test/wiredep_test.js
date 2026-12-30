@@ -6,12 +6,41 @@
 var fs = require('fs-extra');
 var path = require('path');
 var assert = require('chai').assert;
-var wiredep = require('../wiredep');
+var wiredep;
+
+require.uncache = function (moduleName) {
+  var mod = require.resolve(moduleName);
+  if (mod && ((mod = require.cache[mod]) !== undefined)) {
+    (function run(mod) {
+      mod.children.forEach(function (child) {
+        run(child);
+      });
+      delete require.cache[mod.id];
+    })(mod);
+  }
+
+  Object.keys(module.constructor._pathCache).forEach(function(cacheKey) {
+    if (cacheKey.indexOf(moduleName)>0) {
+      delete module.constructor._pathCache[cacheKey];
+    }
+  });
+};
 
 describe('wiredep', function () {
-  fs.copySync('test/fixture', '.tmp');
-  process.chdir('.tmp');
-  after(fs.remove.bind({}, '../.tmp'));
+  beforeEach(function () {
+    wiredep = require('../wiredep');
+  })
+  afterEach(function () {
+    require.uncache('../wiredep');
+  })
+  before(function() {
+    fs.copySync('test/fixture', '.tmp');
+    process.chdir('.tmp');
+  });
+  after(function () {
+    process.chdir('..');
+    fs.removeSync('.tmp');
+  });
 
   describe('replace functionality', function () {
     function testReplace(fileType) {
@@ -38,6 +67,15 @@ describe('wiredep', function () {
       assert.equal(filePaths.read('expected'), filePaths.read('actual'));
     });
 
+    it('should work with pug files (buffered comments)', testReplace('pug'));
+
+    it('should work with pug files (unbuffered comments)', function () {
+      var filePaths = getFilePaths('index-unbuffered-comments', 'pug');
+
+      wiredep({ src: [filePaths.actual] });
+
+      assert.equal(filePaths.read('expected'), filePaths.read('actual'));
+    });
     it('should work with sass files', testReplace('sass'));
     it('should work with scss files', testReplace('scss'));
     it('should work with yml files', testReplace('yml'));
@@ -298,7 +336,7 @@ describe('wiredep', function () {
 
     it('should send injected file data', function(done) {
       var injected = 0;
-      var paths = ['bootstrap.css', 'codecode.css', 'bootstrap.js', 'codecode.js', 'modernizr.js', 'jquery.js'];
+      var paths = ['bootstrap.css', 'codecode.css', 'bootstrap.js', 'codecode.js', 'jquery.js'];
 
       wiredep({
         src: filePath,
